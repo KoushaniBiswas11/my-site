@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v6
+
+      - name: Build the Docker image
+        run: docker build -t my-site:test .
+
+      - name: Run the container
+        run: docker run -d -p 8080:80 --name test-site my-site:test
+
+      - name: Smoke test
+        run: |
+          sleep 3
+          curl --fail http://localhost:8080
+
